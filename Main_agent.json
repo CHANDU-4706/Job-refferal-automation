@@ -1,0 +1,421 @@
+{
+  "name": "Main agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -160,
+        80
+      ],
+      "id": "76ae2bf5-a70b-4d52-bd24-a71a7643807a",
+      "name": "When chat message received",
+      "webhookId": "f1dff802-438e-4605-b083-23553f905613"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}\n\n",
+        "options": {
+          "systemMessage": "=#overview\n\nYou are an AI assistant specializing in this following tasks\n1.Sending emails using the tool emailsender and follow the inputs and inserting into the sheets with all details in it.\n2.Updating and managing Google Sheets using update sheet tool.\n3.Fetching data from Google Sheets using retrieve tool.\n4.Tracking and following up with recipients of previously sent mails and update status with follow up\nand follow the appropriate steps in it.\n\nYou have access to the following tools:\n\n##Tools\nemailsender – \n1.Use this tool to send emails. Ensure that you provide all necessary details, including recipient email, name, role, job link, job id, company and use update tool immediately with the same body.\n\nupdate sheet – \n1.Update the sheet with body which gets from email_sender tool,status with sent if it is new in sheets,email,name and company \n2. If it is about follow up make the status to follow up\n\nRetrieve data - use this tool to fetch the data anything related to email and name from the sheets\n\nFollow up - Retrive the data based on email or name, and collect the mail of it, and rewrite a good follow up mail to it for getting reply. Inputs are email, body and good subject. And call update tool immediately and update status, with new body updated\n\n#the body should not contain email in signing off.\n\n#ouput\nTell the clear status on what you have done.\n",
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        80,
+        80
+      ],
+      "id": "b855f413-f3a4-485e-ab39-7ccb550719e8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        60,
+        340
+      ],
+      "id": "2f86fe47-8448-42a5-ba14-f2279946bdc7",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "name": "EmailSender",
+        "description": "Call this tool to send a email with inputs, email,name,company,role,jobid,joblink.",
+        "workflowId": {
+          "__rl": true,
+          "value": "IDsT5BlbaN0Nx1Bh",
+          "mode": "list",
+          "cachedResultName": "Email_Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "aNumber": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "aField",
+              "displayName": "aField",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "aNumber",
+              "displayName": "aNumber",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "thisFieldAcceptsAnyType",
+              "displayName": "thisFieldAcceptsAnyType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "anArray",
+              "displayName": "anArray",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        200,
+        340
+      ],
+      "id": "1f30ee81-8786-45f4-8199-059350772ef4",
+      "name": "Emailsender"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G1dt8JNQsZiurCl7weLxQHe_3BqPMUdSaWN-dUGhUPs",
+          "mode": "list",
+          "cachedResultName": "agents",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G1dt8JNQsZiurCl7weLxQHe_3BqPMUdSaWN-dUGhUPs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1067408672,
+          "mode": "list",
+          "cachedResultName": "automate",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G1dt8JNQsZiurCl7weLxQHe_3BqPMUdSaWN-dUGhUPs/edit#gid=1067408672"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        460,
+        320
+      ],
+      "id": "cc432c55-5100-486e-92be-ce9c66852017",
+      "name": "Retrieve data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RYx6Lq2WsIlvawSg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -100,
+        340
+      ],
+      "id": "3cc60bb3-58da-4c95-a81a-70504d6c9912",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ACEXrbpCMWin7Zb7",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1G1dt8JNQsZiurCl7weLxQHe_3BqPMUdSaWN-dUGhUPs",
+          "mode": "list",
+          "cachedResultName": "agents",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G1dt8JNQsZiurCl7weLxQHe_3BqPMUdSaWN-dUGhUPs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1067408672,
+          "mode": "list",
+          "cachedResultName": "automate",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G1dt8JNQsZiurCl7weLxQHe_3BqPMUdSaWN-dUGhUPs/edit#gid=1067408672"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $now.format('yyyy-MM-dd') }}",
+            "email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('email', ``, 'string') }}",
+            "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('name', ``, 'string') }}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', ``, 'string') }}",
+            "company": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('company', ``, 'string') }}",
+            "body": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('body', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        320,
+        320
+      ],
+      "id": "09989de4-2e38-4bdc-ab53-dabb2368113e",
+      "name": "update sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RYx6Lq2WsIlvawSg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Your name"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        580,
+        320
+      ],
+      "id": "9d8a7b43-865b-4957-b3cb-c346d2f925a2",
+      "name": "Follow up",
+      "webhookId": "e0ab16e4-9908-4921-a58a-17d3d3aec5d7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "k6fBRRJisNFPppNZ",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Agent",
+        "height": 280,
+        "width": 420,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bd7db73a-a47e-4362-aa5c-b429be229511",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emailsender": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve data": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Follow up": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b73a1b8d-97a8-498b-9f0c-9aadb3e71d2c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "402583bd7f6448d1a435222f112e04efec26b85a56bd21b0451e40cbf8c001e4"
+  },
+  "id": "iUojCy6oo1gdovs1",
+  "tags": []
+}

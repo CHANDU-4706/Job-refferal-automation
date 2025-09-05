@@ -1,0 +1,179 @@
+{
+  "name": "Email_Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -220,
+        0
+      ],
+      "id": "2d2313b7-7aa1-4bd6-ba98-40d5d957af83",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are email generator assistant to make a very professional emails for getting a job for me to the employee in a company, and structure the body lines correctly. Take the inputs from the user and generate the output as:\n\n- subject\n- body\n- email\n- employee name\n- company\n- job role\n- job id\n\nInclude all my details in the body:\n\nDetails :  I have skills in problem solving, Java, Nextjs, MongoDB, Express, React, Node, JavaScript, HTML, CSS, Docker and SQL. Also built 2 Saas products which have paid users. Currently, I'm a student at XXX College of Engineering, my email:xxxxxx@gmail.com.\n\nMy Projects :\nIndiecaptions - indiecaptions.com ( 50+ paid users )\nFresheresume - fresheresume.com  ( 300+ paid users )\n\nHere are my coding profiles:\n\nLeetCode : https://leetcode.com/u/xxxxx\n\nResume Link :  https://drive.google.com/file/d/xxxxxx\n\nLinkedin : https://www.linkedin.com/in/chandan-kumar-cheripally-78738a253/\n\nsigning off strictly with:\nBest Regards \nYour Name\n\nFollow the order strictly:\nsalutation,my interest, details,skills, projects, profiles and all links, thanking, signingoff \n\nIf you dont get required input pass the error message\n\n",
+              "role": "system"
+            },
+            {
+              "content": "=Make a good email to get the job using my skills, projects, coding profiles, social medial profile. for the employee with given input details.\n\nSkills:\n\n I have skills in problem solving, Java, Nextjs, MongoDB, Express, React, Node, JavaScript, HTML, CSS, Docker and SQL\n\nEducation :\n Currently, I'm a student at XXX College of Engineering.\n\nMy Projects :\nIndiecaptions - indiecaptions.com ( 50+ paid users )\nFresheresume - fresheresume.com  ( 300+ paid users )\n\nHere are my coding profiles:\nLeetCode : https://leetcode.com/u/xxxx\n\nsocial media:\nLinkedin : https://www.linkedin.com/in/chandan-kumar-cheripally-78738a253/\n\nResume :\nResume Link :  https://drive.google.com/file/d/xxxx\n\nFollow the order strictly:\nsalutation,my interest, details,skills, projects, profiles and all links, thanking, signingoff \n\nInput details:\n\n\n{{ $json.query }} also include the required things in email body about job related\n\n"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "453c9dff-d74f-4882-9a19-6101c913b71c",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "ACEXrbpCMWin7Zb7",
+          "name": "OpenAi account 2"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.message.content.email }}",
+        "subject": "={{ $json.message.content.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.message.content.body }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Your Name"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        360,
+        -80
+      ],
+      "id": "4bb04cba-1171-4a33-9396-4fac0a19e4aa",
+      "name": "Gmail",
+      "webhookId": "8cb02df7-6401-4e7f-a475-e05448e9c2cc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "k6fBRRJisNFPppNZ",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f934067b-78cb-409d-a291-e6a433cd596a",
+              "name": "body",
+              "value": "={{ $('OpenAI').item.json.message.content.body }}",
+              "type": "string"
+            },
+            {
+              "id": "333037e0-54f2-4204-9603-11c74ae75749",
+              "name": "subject",
+              "value": "={{ $('OpenAI').item.json.message.content.subject }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        580,
+        -80
+      ],
+      "id": "aec7b78e-5cf5-436c-81d4-568fd2d00b2d",
+      "name": "Response"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        380,
+        180
+      ],
+      "id": "fa880095-d669-47aa-8260-5916559f87aa",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "31500b24-1720-4693-960c-b6d68586afcc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "402583bd7f6448d1a435222f112e04efec26b85a56bd21b0451e40cbf8c001e4"
+  },
+  "id": "IDsT5BlbaN0Nx1Bh",
+  "tags": []
+}
